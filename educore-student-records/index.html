@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduCore | Object-Oriented Student Records Portal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div>
+        <h1>EduCore <span class="badge">Object-Oriented Portal</span></h1>
+        <p>Academic Records, GPA Engine & Attendance Management System</p>
+      </div>
+      <div class="header-actions">
+        <button id="exportCsvBtn" class="btn btn-outline">Export CSV</button>
+        <button id="resetDemoBtn" class="btn btn-outline">Reset Demo Data</button>
+        <button id="openAddModalBtn" class="btn btn-primary">+ Register Student</button>
+      </div>
+    </header>
+
+    <!-- Live Analytics KPI Cards -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-label">Total Enrolled</span>
+        <h2 id="kpiTotal">0</h2>
+        <small>Active student objects</small>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Average CGPA</span>
+        <h2 id="kpiAvgGpa">0.00</h2>
+        <small>Weighted across courses (10-pt scale)</small>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Honor Roll (≥ 8.5)</span>
+        <h2 id="kpiHonor">0</h2>
+        <small>Distinction standing</small>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Low Attendance (&lt; 75%)</span>
+        <h2 id="kpiAtRisk" class="danger-text">0</h2>
+        <small>Requires academic review</small>
+      </div>
+    </section>
+
+    <!-- Filter, Search & Sort Controls -->
+    <section class="controls-bar">
+      <input type="text" id="searchInput" placeholder="Search by Roll No, Name, or Email..." />
+      <select id="deptFilter">
+        <option value="ALL">All Departments</option>
+        <option value="CSE">Computer Science (CSE)</option>
+        <option value="ECE">Electronics (ECE)</option>
+        <option value="MECH">Mechanical (MECH)</option>
+        <option value="AI&DS">AI & Data Science</option>
+      </select>
+      <select id="sortSelect">
+        <option value="id-asc">Sort: Roll No (Asc)</option>
+        <option value="gpa-desc">Sort: CGPA (High → Low)</option>
+        <option value="att-asc">Sort: Attendance (Low → High)</option>
+        <option value="name-asc">Sort: Name (A → Z)</option>
+      </select>
+    </section>
+
+    <!-- Student Records Table -->
+    <section class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th>Roll No</th>
+            <th>Student Details</th>
+            <th>Department</th>
+            <th>Sem</th>
+            <th>Courses</th>
+            <th>CGPA</th>
+            <th>Attendance</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="studentTableBody"></tbody>
+      </table>
+      <div id="emptyState" class="empty-state hidden">
+        No matching student objects found. Try clearing filters or registering a new student.
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL 1: Add / Edit Student Object -->
+  <div id="studentModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">Register New Student</h3>
+        <button class="close-btn" onclick="UI.closeModals()">&times;</button>
+      </div>
+      <form id="studentForm">
+        <input type="hidden" id="editStudentId" />
+        <div class="form-grid">
+          <div class="field">
+            <label>Roll Number *</label>
+            <input type="text" id="fRollNo" placeholder="e.g., 24CS101" required />
+          </div>
+          <div class="field">
+            <label>Full Name *</label>
+            <input type="text" id="fName" placeholder="e.g., Bhoomika Sharma" required />
+          </div>
+          <div class="field">
+            <label>Email *</label>
+            <input type="email" id="fEmail" placeholder="student@college.edu" required />
+          </div>
+          <div class="field">
+            <label>Department *</label>
+            <select id="fDept" required>
+              <option value="CSE">CSE</option>
+              <option value="AI&DS">AI&DS</option>
+              <option value="ECE">ECE</option>
+              <option value="MECH">MECH</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Semester (1–8) *</label>
+            <input type="number" id="fSem" min="1" max="8" value="3" required />
+          </div>
+          <div class="field">
+            <label>Attendance (%) *</label>
+            <input type="number" id="fAttendance" min="0" max="100" value="88" required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="UI.closeModals()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Student Object</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Nested Course & Grade Inspector (Demonstrates Object Composition) -->
+  <div id="profileModal" class="modal-backdrop hidden">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3 id="pName">Student Name</h3>
+          <small id="pMeta" class="muted"></small>
+        </div>
+        <button class="close-btn" onclick="UI.closeModals()">&times;</button>
+      </div>
+
+      <div class="profile-summary">
+        <div><strong>Calculated CGPA:</strong> <span id="pGpa">0.00</span> / 10</div>
+        <div><strong>Attendance:</strong> <span id="pAtt">0%</span></div>
+        <div><strong>Standing:</strong> <span id="pStatus">Active</span></div>
+      </div>
+
+      <h4>Enrolled Course Objects (<code>student.courses[]</code>)</h4>
+      <table class="mini-table">
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Subject Name</th>
+            <th>Credits</th>
+            <th>Marks (100)</th>
+            <th>Grade Pt</th>
+            <th>Remove</th>
+          </tr>
+        </thead>
+        <tbody id="courseTableBody"></tbody>
+      </table>
+
+      <!-- Add Course Form inside Student Profile -->
+      <form id="courseForm" class="inline-course-form">
+        <input type="text" id="cCode" placeholder="Code (e.g., CS204)" required />
+        <input type="text" id="cTitle" placeholder="Subject Title" required />
+        <input type="number" id="cCredits" placeholder="Credits (1-5)" min="1" max="5" required />
+        <input type="number" id="cMarks" placeholder="Marks (0-100)" min="0" max="100" required />
+        <button type="submit" class="btn btn-primary">+ Add Course</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

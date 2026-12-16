@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SVMS | Smart Vehicle Management System (Java)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes pulseRing {
+      0% { transform: scale(0.85); opacity: 0.8; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -24; }
+    }
+    .radar-ring { transform-origin: 410px 210px; animation: pulseRing 2.6s infinite ease-out; }
+    .telemetry-line { stroke-dasharray: 6 6; animation: dashFlow 1.2s linear infinite; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased">
+
+  <!-- Navbar -->
+  <nav class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <span class="h-3 w-3 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="font-bold text-lg tracking-wide text-white">SVMS <span class="text-cyan-400">JAVA CORE</span></span>
+      </div>
+      <div class="flex items-center gap-6 text-sm text-slate-300">
+        <a href="#dashboard" class="hover:text-cyan-400 transition">Fleet Dashboard</a>
+        <a href="#architecture" class="hover:text-cyan-400 transition">OOP Architecture</a>
+        <span id="apiStatus" class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+          Checking API...
+        </span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section with Unique Project-Specific Smart Vehicle Illustration -->
+  <header class="relative overflow-hidden border-b border-slate-800 bg-gradient-to-br from-slate-950 via-slate-900 to-cyan-950/40">
+    <div class="max-w-7xl mx-auto px-6 py-14 grid lg:grid-cols-2 gap-10 items-center">
+      <div>
+        <div class="inline-block px-3 py-1 mb-4 text-xs font-semibold tracking-wider uppercase rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/30">
+          Java Full-Stack Case Study • HTTP REST & OOP
+        </div>
+        <h1 class="text-4xl sm:text-5xl font-extrabold text-white leading-tight">
+          Smart Vehicle <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-emerald-400">Management System</span>
+        </h1>
+        <p class="mt-4 text-slate-300 text-lg leading-relaxed">
+          Real-time fleet telemetry, polymorphic maintenance cost estimation, and automated dispatch powered by a multi-threaded Java backend server.
+        </p>
+        <div class="mt-7 flex flex-wrap gap-4">
+          <a href="#dashboard" class="px-6 py-3 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold transition shadow-lg shadow-cyan-500/20">
+            Launch Fleet Console
+          </a>
+          <button onclick="openModal()" class="px-6 py-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold border border-slate-700 transition">
+            + Register Vehicle
+          </button>
+        </div>
+      </div>
+
+      <!-- Unique Bespoke Connected Smart Vehicle SVG Graphic -->
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 shadow-2xl">
+        <svg viewBox="0 0 640 340" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="carBody" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#0ea5e9" />
+              <stop offset="100%" stop-color="#10b981" />
+            </linearGradient>
+            <linearGradient id="lidarCone" x1="0%" y1="50%" x2="100%" y2="50%">
+              <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.45" />
+              <stop offset="100%" stop-color="#22d3ee" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+
+          <!-- Background Grid -->
+          <rect width="640" height="340" rx="14" fill="#090d16" />
+          <g stroke="#1e293b" stroke-width="1">
+            <line x1="0" y1="275" x2="640" y2="275" />
+            <line x1="40" y1="0" x2="40" y2="340" />
+            <line x1="600" y1="0" x2="600" y2="340" />
+          </g>
+
+          <!-- Java Cloud Node (Top Right) -->
+          <rect x="445" y="26" width="165" height="62" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" />
+          <text x="462" y="51" fill="#38bdf8" font-size="12" font-weight="bold" font-family="monospace">JAVA SERVER :8080</text>
+          <text x="462" y="71" fill="#94a3b8" font-size="11" font-family="monospace">GET/POST /api/vehicles</text>
+
+          <!-- Animated Telemetry Uplink -->
+          <path d="M 320 155 Q 375 80 445 58" fill="none" stroke="#22d3ee" stroke-width="2.5" class="telemetry-line" />
+          <circle cx="410" cy="210" r="35" fill="none" stroke="#22d3ee" stroke-width="1.5" class="radar-ring" />
+
+          <!-- Forward LiDAR Sensor Beam -->
+          <polygon points="480,218 625,175 625,262" fill="url(#lidarCone)" />
+
+          <!-- Smart Autonomous Vehicle Silhouette -->
+          <path d="M 140 235 L 155 190 L 225 152 L 365 152 L 435 192 L 485 205 L 490 238 L 140 238 Z" fill="url(#carBody)" />
+          <!-- Cabin Glass -->
+          <path d="M 232 160 L 355 160 L 408 190 L 185 190 Z" fill="#0f172a" />
+          <!-- Roof LiDAR Sensor Pod -->
+          <rect x="285" y="141" width="34" height="11" rx="4" fill="#38bdf8" />
+          <!-- Headlight -->
+          <rect x="474" y="212" width="14" height="7" rx="3" fill="#fef08a" />
+
+          <!-- Wheels -->
+          <circle cx="215" cy="242" r="28" fill="#0f172a" stroke="#38bdf8" stroke-width="4" />
+          <circle cx="215" cy="242" r="11" fill="#22d3ee" />
+          <circle cx="415" cy="242" r="28" fill="#0f172a" stroke="#38bdf8" stroke-width="4" />
+          <circle cx="415" cy="242" r="11" fill="#22d3ee" />
+
+          <!-- Telemetry HUD Card (Top Left) -->
+          <rect x="28" y="26" width="188" height="76" rx="10" fill="#0f172a" stroke="#10b981" stroke-width="1.5" />
+          <text x="44" y="49" fill="#10b981" font-size="11" font-weight="bold" font-family="monospace">OBD-II LIVE DIAGNOSTICS</text>
+          <text x="44" y="69" fill="#e2e8f0" font-size="11" font-family="monospace">GPS: 12.9716° N, 77.5946° E</text>
+          <text x="44" y="87" fill="#94a3b8" font-size="11" font-family="monospace">OOP: Polymorphic Pricing</text>
+
+          <!-- Road -->
+          <line x1="25" y1="275" x2="615" y2="275" stroke="#334155" stroke-width="4" stroke-linecap="round" />
+          <text x="30" y="312" fill="#64748b" font-size="12" font-family="monospace">STATUS: REAL-TIME FLEET SYNC ACTIVE</text>
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Dashboard -->
+  <main id="dashboard" class="max-w-7xl mx-auto px-6 py-12">
+    <!-- KPI Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+        <p class="text-xs uppercase text-slate-400 font-semibold">Total Fleet</p>
+        <p id="kpiTotal" class="text-3xl font-bold text-white mt-1">0</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+        <p class="text-xs uppercase text-slate-400 font-semibold">Active On-Route</p>
+        <p id="kpiActive" class="text-3xl font-bold text-emerald-400 mt-1">0</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+        <p class="text-xs uppercase text-slate-400 font-semibold">In Maintenance</p>
+        <p id="kpiMaint" class="text-3xl font-bold text-amber-400 mt-1">0</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+        <p class="text-xs uppercase text-slate-400 font-semibold">Est. Service Cost (₹)</p>
+        <p id="kpiCost" class="text-3xl font-bold text-cyan-400 mt-1">₹0</p>
+      </div>
+    </div>
+
+    <!-- Controls Bar -->
+    <div class="flex flex-col sm:flex-row justify-between gap-4 mb-6">
+      <div class="flex flex-wrap gap-2">
+        <button data-filter="ALL" onclick="setFilter('ALL', this)" class="filter-btn px-4 py-2 rounded-lg text-sm font-semibold bg-cyan-500 text-slate-950">All Vehicles</button>
+        <button data-filter="ACTIVE" onclick="setFilter('ACTIVE', this)" class="filter-btn px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300">Active</button>
+        <button data-filter="MAINTENANCE" onclick="setFilter('MAINTENANCE', this)" class="filter-btn px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300">Maintenance</button>
+        <button data-filter="IDLE" onclick="setFilter('IDLE', this)" class="filter-btn px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300">Idle</button>
+      </div>
+      <div class="flex gap-3">
+        <input id="searchInput" oninput="renderTable()" type="text" placeholder="Search ID, driver, model..."
+          class="bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 text-sm text-white focus:outline-none focus:border-cyan-400" />
+        <button onclick="openModal()" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">
+          + Add Vehicle
+        </button>
+      </div>
+    </div>
+
+    <!-- Vehicle Table -->
+    <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-x-auto shadow-xl">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="border-b border-slate-800 text-xs uppercase text-slate-400 bg-slate-950/60">
+            <th class="py-4 px-5">Vehicle ID</th>
+            <th class="py-4 px-5">Class / Type</th>
+            <th class="py-4 px-5">Model & Driver</th>
+            <th class="py-4 px-5">Battery / Fuel</th>
+            <th class="py-4 px-5">Mileage</th>
+            <th class="py-4 px-5">Est. Service</th>
+            <th class="py-4 px-5">Status</th>
+            <th class="py-4 px-5 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="fleetTableBody" class="divide-y divide-slate-800 text-sm"></tbody>
+      </table>
+    </div>
+
+    <!-- Java OOP Architecture Summary Section -->
+    <section id="architecture" class="mt-14 bg-slate-900 border border-slate-800 rounded-2xl p-6">
+      <h2 class="text-xl font-bold text-white mb-2">Java Object-Oriented Architecture</h2>
+      <p class="text-slate-400 text-sm mb-5">Demonstrates core Java OOP pillars directly powering the REST API endpoints above:</p>
+      <div class="grid md:grid-cols-3 gap-4 text-sm">
+        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+          <h3 class="font-bold text-cyan-400">1. Abstraction & Encapsulation</h3>
+          <p class="text-slate-300 mt-1"><code>Vehicle.java</code> encapsulates private telemetry fields and declares abstract <code>calculateMaintenanceCost()</code>.</p>
+        </div>
+        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+          <h3 class="font-bold text-emerald-400">2. Inheritance & Polymorphism</h3>
+          <p class="text-slate-300 mt-1"><code>ElectricVehicle</code> and <code>CommercialTruck</code> override maintenance formulas dynamically at runtime.</p>
+        </div>
+        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+          <h3 class="font-bold text-amber-400">3. Java Streams & HttpServer</h3>
+          <p class="text-slate-300 mt-1"><code>VehicleServer.java</code> uses <code>CopyOnWriteArrayList</code> and Stream collectors to serialize JSON responses.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add Vehicle Modal -->
+  <div id="vehicleModal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <h3 class="text-lg font-bold text-white mb-4">Register New Smart Vehicle</h3>
+      <form id="addVehicleForm" onsubmit="submitVehicle(event)" class="space-y-3 text-sm">
+        <div>
+          <label class="block text-slate-400 mb-1">Registration ID</label>
+          <input required name="id" placeholder="e.g. KA-01-EV-505" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Java Subclass Type</label>
+          <select name="type" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white">
+            <option value="Electric Vehicle">ElectricVehicle (EV)</option>
+            <option value="Commercial Truck">CommercialTruck (Heavy)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Vehicle Model</label>
+          <input required name="model" placeholder="e.g. Tata Curvv EV" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Assigned Driver</label>
+          <input required name="driver" placeholder="e.g. Karthik Hegde" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-400 mb-1">Battery / Fuel (%)</label>
+            <input required type="number" min="1" max="100" name="energy" value="90" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Odometer (km)</label>
+            <input required type="number" min="0" name="mileage" value="5200" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-3 pt-4">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg bg-slate-800 text-slate-300">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-cyan-500 text-slate-950 font-bold">Save Vehicle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'http://localhost:8080/api/vehicles';
+    const STORAGE_KEY = 'svms_demo_vehicles_v1';
+
+    const DEFAULT_VEHICLES = [
+      { id: 'KA-01-EV-101', type: 'Electric Vehicle', model: 'Tata Nexon EV Max', driver: 'Rohan Nair', energy: 86, mileage: 12400, serviceCost: 1850, status: 'ACTIVE' },
+      { id: 'KA-05-TR-204', type: 'Commercial Truck', model: 'BharatBenz 1923C', driver: 'Suresh Gowda', energy: 64, mileage: 48200, serviceCost: 9400, status: 'MAINTENANCE' },
+      { id: 'KA-03-EV-309', type: 'Electric Vehicle', model: 'MG ZS EV', driver: 'Ananya Rao', energy: 94, mileage: 7800, serviceCost: 1400, status: 'ACTIVE' },
+      { id: 'KA-12-TR-410', type: 'Commercial Truck', model: 'Ashok Leyland 2820', driver: 'Deepak Verma', energy: 52, mileage: 63500, serviceCost: 11800, status: 'IDLE' }
+    ];
+
+    let vehicles = [];
+    let currentFilter = 'ALL';
+    let useLocalFallback = false;
+
+    function estimateServiceCost(type, mileage) {
+      const km = Math.max(0, Number(mileage) || 0);
+      if (String(type).toLowerCase().includes('truck')) {
+        return 4500 + km * 0.12;
+      }
+      return 1200 + km * 0.04;
+    }
+
+    function readLocalVehicles() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_VEHICLES));
+          return [...DEFAULT_VEHICLES];
+        }
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [...DEFAULT_VEHICLES];
+      } catch {
+        return [...DEFAULT_VEHICLES];
+      }
+    }
+
+    function writeLocalVehicles(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch {
+        // Ignore storage quota errors in restricted private browsing
+      }
+    }
+
+    async function loadVehicles() {
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 1200);
+        const res = await fetch(API_URL, { signal: controller.signal });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        vehicles = await res.json();
+        useLocalFallback = false;
+        document.getElementById('apiStatus').textContent = 'JVM REST API: Connected';
+      } catch {
+        useLocalFallback = true;
+        vehicles = readLocalVehicles();
+        document.getElementById('apiStatus').textContent = 'Web Demo Mode (Local Storage)';
+      }
+      renderTable();
+    }
+
+    function setFilter(status, btnEl) {
+      currentFilter = status;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.remove('bg-cyan-500', 'text-slate-950');
+        btn.classList.add('bg-slate-800', 'text-slate-300');
+      });
+      if (btnEl) {
+        btnEl.classList.remove('bg-slate-800', 'text-slate-300');
+        btnEl.classList.add('bg-cyan-500', 'text-slate-950');
+      }
+      renderTable();
+    }
+
+    function renderTable() {
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      const filtered = vehicles.filter(v => {
+        const matchesFilter = currentFilter === 'ALL' || v.status === currentFilter;
+        const matchesQuery = String(v.id || '').toLowerCase().includes(query) ||
+                             String(v.model || '').toLowerCase().includes(query) ||
+                             String(v.driver || '').toLowerCase().includes(query);
+        return matchesFilter && matchesQuery;
+      });
+
+      document.getElementById('kpiTotal').textContent = vehicles.length;
+      document.getElementById('kpiActive').textContent = vehicles.filter(v => v.status === 'ACTIVE').length;
+      document.getElementById('kpiMaint').textContent = vehicles.filter(v => v.status === 'MAINTENANCE').length;
+      const totalCost = vehicles.reduce((sum, v) => sum + Number(v.serviceCost || 0), 0);
+      document.getElementById('kpiCost').textContent = '₹' + Math.round(totalCost).toLocaleString();
+
+      const tbody = document.getElementById('fleetTableBody');
+      tbody.innerHTML = filtered.map(v => {
+        const badgeColor = v.status === 'ACTIVE'
+          ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+          : v.status === 'MAINTENANCE'
+          ? 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+          : 'bg-slate-700/40 text-slate-300 border-slate-600';
+
+        const cost = Number(v.serviceCost ?? estimateServiceCost(v.type, v.mileage));
+
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-4 px-5 font-mono font-bold text-cyan-400">${v.id}</td>
+            <td class="py-4 px-5 text-slate-300">${v.type}</td>
+            <td class="py-4 px-5">
+              <div class="font-semibold text-white">${v.model}</div>
+              <div class="text-xs text-slate-400">Driver: ${v.driver}</div>
+            </td>
+            <td class="py-4 px-5">
+              <div class="w-24 bg-slate-800 rounded-full h-2 overflow-hidden">
+                <div class="bg-emerald-400 h-2" style="width:${Number(v.energy) || 0}%"></div>
+              </div>
+              <span class="text-xs text-slate-400">${Number(v.energy) || 0}%</span>
+            </td>
+            <td class="py-4 px-5 text-slate-300">${Number(v.mileage || 0).toLocaleString()} km</td>
+            <td class="py-4 px-5 font-semibold text-slate-200">₹${cost.toFixed(2)}</td>
+            <td class="py-4 px-5">
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold border ${badgeColor}">${v.status}</span>
+            </td>
+            <td class="py-4 px-5 text-right space-x-2">
+              <button onclick="cycleStatus('${v.id}', '${v.status}')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs text-cyan-300">
+                Toggle Status
+              </button>
+              <button onclick="deleteVehicle('${v.id}')" class="px-2.5 py-1 rounded bg-rose-500/15 hover:bg-rose-500/30 text-xs text-rose-400">
+                Delete
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function submitVehicle(e) {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const payload = Object.fromEntries(formData.entries());
+      payload.energy = Number(payload.energy) || 0;
+      payload.mileage = Number(payload.mileage) || 0;
+      payload.status = payload.status || 'ACTIVE';
+      payload.serviceCost = Number(estimateServiceCost(payload.type, payload.mileage).toFixed(2));
+
+      if (!useLocalFallback) {
+        try {
+          const res = await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error('POST failed');
+          e.target.reset();
+          closeModal();
+          await loadVehicles();
+          return;
+        } catch {
+          useLocalFallback = true;
+        }
+      }
+
+      const currentList = readLocalVehicles();
+      currentList.push(payload);
+      writeLocalVehicles(currentList);
+      vehicles = currentList;
+      document.getElementById('apiStatus').textContent = 'Web Demo Mode (Local Storage)';
+      e.target.reset();
+      closeModal();
+      renderTable();
+    }
+
+    async function cycleStatus(id, current) {
+      const next = current === 'ACTIVE' ? 'MAINTENANCE' : current === 'MAINTENANCE' ? 'IDLE' : 'ACTIVE';
+
+      if (!useLocalFallback) {
+        try {
+          const res = await fetch(`${API_URL}?id=${encodeURIComponent(id)}&status=${next}`, { method: 'PUT' });
+          if (!res.ok) throw new Error('PUT failed');
+          await loadVehicles();
+          return;
+        } catch {
+          useLocalFallback = true;
+        }
+      }
+
+      vehicles = vehicles.map(v => v.id === id ? { ...v, status: next } : v);
+      writeLocalVehicles(vehicles);
+      renderTable();
+    }
+
+    async function deleteVehicle(id) {
+      if (!useLocalFallback) {
+        try {
+          const res = await fetch(`${API_URL}?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+          if (!res.ok) throw new Error('DELETE failed');
+          await loadVehicles();
+          return;
+        } catch {
+          useLocalFallback = true;
+        }
+      }
+
+      vehicles = vehicles.filter(v => v.id !== id);
+      writeLocalVehicles(vehicles);
+      renderTable();
+    }
+
+    function openModal() { document.getElementById('vehicleModal').classList.remove('hidden'); }
+    function closeModal() { document.getElementById('vehicleModal').classList.add('hidden'); }
+
+    loadVehicles();
+  </script>
+</body>
+</html>

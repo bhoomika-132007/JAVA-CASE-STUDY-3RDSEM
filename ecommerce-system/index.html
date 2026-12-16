@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-Commerce Product & Order Management System</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --success: #16a34a;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 20px; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--card); padding: 16px 24px; border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 20px; flex-wrap: wrap; gap: 12px;
+    }
+    header h1 { font-size: 1.25rem; font-weight: 700; }
+    .stats { display: flex; gap: 16px; font-size: 0.9rem; }
+    .stat-pill { background: var(--bg); padding: 6px 12px; border-radius: 6px; font-weight: 600; }
+    .grid { display: grid; grid-template-columns: 2fr 1.2fr; gap: 20px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--card); border-radius: 10px; padding: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 20px;
+    }
+    .panel-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; gap: 10px; flex-wrap: wrap;
+    }
+    h2 { font-size: 1.05rem; }
+    input, select, button {
+      padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.9rem;
+    }
+    input:focus, select:focus { outline: 2px solid var(--primary); border-color: transparent; }
+    button {
+      background: var(--primary); color: white; border: none; cursor: pointer; font-weight: 600;
+      transition: background 0.15s;
+    }
+    button:hover { background: var(--primary-dark); }
+    button.secondary { background: #e2e8f0; color: var(--text); }
+    button.secondary:hover { background: #cbd5e1; }
+    button.danger { background: var(--danger); }
+    button.success { background: var(--success); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
+    .badge {
+      padding: 3px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 700; display: inline-block;
+    }
+    .badge-surge { background: #fef3c7; color: var(--warning); }
+    .badge-low { background: #fee2e2; color: var(--danger); }
+    .badge-ok { background: #dcfce7; color: var(--success); }
+    .badge-p1 { background: #fee2e2; color: #b91c1c; }
+    .badge-p2 { background: #fef3c7; color: #b45309; }
+    .badge-p3 { background: #e0f2fe; color: #0369a1; }
+    .form-row { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .form-row input { flex: 1; min-width: 120px; }
+    .cart-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.9rem;
+    }
+    .autocomplete-hint { font-size: 0.8rem; color: var(--primary); margin-bottom: 8px; min-height: 18px; }
+    .log-box {
+      background: #0f172a; color: #38bdf8; font-family: monospace; font-size: 0.8rem;
+      padding: 12px; border-radius: 6px; max-height: 130px; overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Smart E-Commerce Product & Order System</h1>
+  <div class="stats">
+    <div class="stat-pill">Products: <span id="stat-products">0</span></div>
+    <div class="stat-pill">Pending Queue: <span id="stat-orders">0</span></div>
+    <div class="stat-pill">Revenue: ₹<span id="stat-revenue">0</span></div>
+    <button class="secondary" onclick="undoLastAction()">↩ Undo Last Action (Stack)</button>
+  </div>
+</header>
+
+<div class="grid">
+  <!-- LEFT COLUMN: PRODUCT INVENTORY & PRIORITY ORDER QUEUE -->
+  <div>
+    <div class="panel">
+      <div class="panel-header">
+        <h2>Product Catalog (Hash Map + Dynamic Pricing)</h2>
+        <input type="text" id="searchInput" placeholder="Trie prefix search..." oninput="handleTrieSearch()" />
+      </div>
+      <div id="trieHint" class="autocomplete-hint"></div>
+
+      <div class="form-row">
+        <input type="text" id="pName" placeholder="Product Name" />
+        <input type="text" id="pCategory" placeholder="Category" />
+        <input type="number" id="pPrice" placeholder="Base Price (₹)" min="1" />
+        <input type="number" id="pStock" placeholder="Stock Qty" min="1" />
+        <button onclick="addProduct()">+ Add Product</button>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Product</th>
+            <th>Category</th>
+            <th>Effective Price</th>
+            <th>Stock</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="productTable"></tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2>Order Dispatch Queue (Priority Queue: Same-Day &gt; Express &gt; Standard)</h2>
+        <button class="success" onclick="dispatchNextOrder()">Dispatch Highest Priority Order</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Customer</th>
+            <th>Priority Tier</th>
+            <th>Items</th>
+            <th>Total</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="orderTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN: SHOPPING CART & SYSTEM EVENT LOG -->
+  <div>
+    <div class="panel">
+      <div class="panel-header">
+        <h2>Customer Cart & Checkout</h2>
+      </div>
+      <div id="cartList"><p style="color:var(--muted); font-size:0.9rem;">Cart is empty. Add products from the catalog.</p></div>
+      <div style="margin-top: 14px; padding-top: 12px; border-top: 2px solid var(--border);">
+        <div style="display:flex; justify-content:space-between; font-weight:700; margin-bottom:12px;">
+          <span>Total Payable:</span>
+          <span>₹<span id="cartTotal">0</span></span>
+        </div>
+        <div class="form-row">
+          <input type="text" id="custName" placeholder="Customer Name" />
+          <select id="deliveryTier">
+            <option value="1">Same-Day (Priority 1)</option>
+            <option value="2">Express (Priority 2)</option>
+            <option value="3" selected>Standard (Priority 3)</option>
+          </select>
+        </div>
+        <button style="width:100%;" onclick="placeOrder()">Place Order (Atomic Stock Lock)</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2>System Telemetry & Algorithm Log</h2>
+      </div>
+      <div id="systemLog" class="log-box"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ==========================================
+  // 1. TRIE DATA STRUCTURE FOR PREFIX SEARCH
+  // ==========================================
+  class TrieNode {
+    constructor() {
+      this.children = {};
+      this.words = [];
+    }
+  }
+  class ProductTrie {
+    constructor() { this.root = new TrieNode(); }
+    insert(word) {
+      let node = this.root;
+      const lower = word.toLowerCase();
+      for (const ch of lower) {
+        if (!node.children[ch]) node.children[ch] = new TrieNode();
+        node = node.children[ch];
+        if (!node.words.includes(word)) node.words.push(word);
+      }
+    }
+    searchPrefix(prefix) {
+      let node = this.root;
+      for (const ch of prefix.toLowerCase()) {
+        if (!node.children[ch]) return [];
+        node = node.children[ch];
+      }
+      return node.words;
+    }
+  }
+
+  // ==========================================
+  // 2. PRIORITY QUEUE (MIN-HEAP BY TIER)
+  // ==========================================
+  class OrderPriorityQueue {
+    constructor() { this.heap = []; }
+    enqueue(order) {
+      this.heap.push(order);
+      this.heap.sort((a, b) => a.priority - b.priority || a.timestamp - b.timestamp);
+    }
+    dequeue() { return this.heap.shift(); }
+    toArray() { return [...this.heap]; }
+  }
+
+  // ==========================================
+  // 3. STATE, HASH MAP, CART & UNDO STACK
+  // ==========================================
+  const productMap = new Map();
+  const trie = new ProductTrie();
+  const orderQueue = new OrderPriorityQueue();
+  const completedOrders = [];
+  const undoStack = [];
+  let cart = [];
+  let revenue = 0;
+  let nextProdId = 101;
+  let nextOrderId = 5001;
+
+  function logEvent(msg) {
+    const box = document.getElementById("systemLog");
+    const time = new Date().toLocaleTimeString();
+    box.innerHTML = `[${time}] ${msg}<br>` + box.innerHTML;
+  }
+
+  function saveSnapshot() {
+    undoStack.push({
+      products: JSON.parse(JSON.stringify([...productMap.entries()])),
+      queue: JSON.parse(JSON.stringify(orderQueue.heap)),
+      completed: JSON.parse(JSON.stringify(completedOrders)),
+      revenue
+    });
+  }
+
+  function undoLastAction() {
+    if (undoStack.length === 0) return alert("Nothing to undo on the stack.");
+    const prev = undoStack.pop();
+    productMap.clear();
+    prev.products.forEach(([k, v]) => productMap.set(k, v));
+    orderQueue.heap = prev.queue;
+    completedOrders.length = 0;
+    completedOrders.push(...prev.completed);
+    revenue = prev.revenue;
+    logEvent("STACK POP: Reverted system state to previous snapshot.");
+    renderAll();
+  }
+
+  // Dynamic Surge Pricing: +15% if stock < 5 and > 0
+  function getEffectivePrice(product) {
+    if (product.stock > 0 && product.stock < 5) {
+      return Math.round(product.basePrice * 1.15);
+    }
+    return product.basePrice;
+  }
+
+  function seedInitialData() {
+    const initial = [
+      { name: "Wireless Mechanical Keyboard", category: "Electronics", basePrice: 3200, stock: 12 },
+      { name: "USB-C Docking Station", category: "Accessories", basePrice: 2400, stock: 4 },
+      { name: "Ergonomic Laptop Stand", category: "Office", basePrice: 1500, stock: 8 },
+      { name: "Noise Cancelling Headphones", category: "Audio", basePrice: 6500, stock: 3 }
+    ];
+    initial.forEach(p => {
+      const id = "P" + nextProdId++;
+      productMap.set(id, { id, ...p });
+      trie.insert(p.name);
+    });
+    logEvent("System initialized with HashMap Catalog, Trie Search, and Priority Order Queue.");
+    renderAll();
+  }
+
+  function addProduct() {
+    const name = document.getElementById("pName").value.trim();
+    const category = document.getElementById("pCategory").value.trim() || "General";
+    const basePrice = parseFloat(document.getElementById("pPrice").value);
+    const stock = parseInt(document.getElementById("pStock").value, 10);
+
+    if (!name || isNaN(basePrice) || isNaN(stock) || basePrice <= 0 || stock <= 0) {
+      return alert("Please enter valid product details.");
+    }
+    saveSnapshot();
+    const id = "P" + nextProdId++;
+    productMap.set(id, { id, name, category, basePrice, stock });
+    trie.insert(name);
+
+    document.getElementById("pName").value = "";
+    document.getElementById("pCategory").value = "";
+    document.getElementById("pPrice").value = "";
+    document.getElementById("pStock").value = "";
+    logEvent(`HASHMAP INSERT: Added ${name} (${id}) with stock ${stock}.`);
+    renderAll();
+  }
+
+  function handleTrieSearch() {
+    const q = document.getElementById("searchInput").value.trim();
+    const hint = document.getElementById("trieHint");
+    if (!q) {
+      hint.textContent = "";
+      renderProducts();
+      return;
+    }
+    const matches = trie.searchPrefix(q);
+    hint.textContent = matches.length ? `Trie Suggestions: ${matches.join(", ")}` : "No prefix match found.";
+    renderProducts(q);
+  }
+
+  function addToCart(id) {
+    const prod = productMap.get(id);
+    if (!prod || prod.stock <= 0) return;
+    const existing = cart.find(item => item.id === id);
+    if (existing) {
+      if (existing.qty >= prod.stock) return alert("Cannot exceed available stock.");
+      existing.qty++;
+    } else {
+      cart.push({ id, qty: 1 });
+    }
+    renderCart();
+  }
+
+  function removeFromCart(id) {
+    cart = cart.filter(item => item.id !== id);
+    renderCart();
+  }
+
+  function placeOrder() {
+    const customer = document.getElementById("custName").value.trim();
+    const priority = parseInt(document.getElementById("deliveryTier").value, 10);
+    if (cart.length === 0) return alert("Your cart is empty.");
+    if (!customer) return alert("Enter a customer name.");
+
+    // Atomic verification before deducting stock
+    for (const item of cart) {
+      const prod = productMap.get(item.id);
+      if (!prod || prod.stock < item.qty) {
+        return alert(`Stock conflict for ${prod ? prod.name : item.id}. Order aborted.`);
+      }
+    }
+
+    saveSnapshot();
+    let total = 0;
+    const summary = [];
+
+    cart.forEach(item => {
+      const prod = productMap.get(item.id);
+      const price = getEffectivePrice(prod);
+      total += price * item.qty;
+      prod.stock -= item.qty;
+      summary.push(`${prod.name} (x${item.qty})`);
+      if (prod.stock < 5) {
+        logEvent(`LOW STOCK ALERT: ${prod.name} dropped to ${prod.stock} units. Dynamic surge pricing active.`);
+      }
+    });
+
+    const tierLabels = { 1: "Same-Day", 2: "Express", 3: "Standard" };
+    const order = {
+      id: "ORD-" + nextOrderId++,
+      customer,
+      priority,
+      tierLabel: tierLabels[priority],
+      items: summary.join(", "),
+      total,
+      status: "Queued",
+      timestamp: Date.now()
+    };
+
+    orderQueue.enqueue(order);
+    revenue += total;
+    cart = [];
+    document.getElementById("custName").value = "";
+    logEvent(`PRIORITY ENQUEUE: ${order.id} (${order.tierLabel}) added for ${customer} — ₹${total}.`);
+    renderAll();
+  }
+
+  function dispatchNextOrder() {
+    const next = orderQueue.dequeue();
+    if (!next) return alert("No pending orders in the priority queue.");
+    saveSnapshot();
+    next.status = "Dispatched";
+    completedOrders.unshift(next);
+    logEvent(`DISPATCHED: ${next.id} [${next.tierLabel}] shipped to ${next.customer}.`);
+    renderAll();
+  }
+
+  // ==========================================
+  // 4. UI RENDERING
+  // ==========================================
+  function renderProducts(filter = "") {
+    const tbody = document.getElementById("productTable");
+    tbody.innerHTML = "";
+    const lowerFilter = filter.toLowerCase();
+
+    productMap.forEach(p => {
+      if (lowerFilter && !p.name.toLowerCase().includes(lowerFilter) && !p.category.toLowerCase().includes(lowerFilter)) {
+        return;
+      }
+      const effPrice = getEffectivePrice(p);
+      const isSurge = effPrice > p.basePrice;
+      const stockBadge = p.stock === 0
+        ? `<span class="badge badge-low">Out of Stock</span>`
+        : p.stock < 5
+          ? `<span class="badge badge-low">${p.stock} left (Low)</span>`
+          : `<span class="badge badge-ok">${p.stock} in stock</span>`;
+
+      tbody.innerHTML += `
+        <tr>
+          <td><strong>${p.id}</strong></td>
+          <td>${p.name}</td>
+          <td>${p.category}</td>
+          <td>₹${effPrice} ${isSurge ? '<span class="badge badge-surge">+15% Surge</span>' : ''}</td>
+          <td>${stockBadge}</td>
+          <td><button onclick="addToCart('${p.id}')" ${p.stock === 0 ? 'disabled' : ''}>+ Cart</button></td>
+        </tr>
+      `;
+    });
+  }
+
+  function renderCart() {
+    const container = document.getElementById("cartList");
+    const totalEl = document.getElementById("cartTotal");
+    if (cart.length === 0) {
+      container.innerHTML = `<p style="color:var(--muted); font-size:0.9rem;">Cart is empty. Add products from the catalog.</p>`;
+      totalEl.textContent = "0";
+      return;
+    }
+    let total = 0;
+    container.innerHTML = cart.map(item => {
+      const p = productMap.get(item.id);
+      const price = getEffectivePrice(p);
+      const sub = price * item.qty;
+      total += sub;
+      return `
+        <div class="cart-item">
+          <div><strong>${p.name}</strong> × ${item.qty} <span style="color:var(--muted);">(₹${sub})</span></div>
+          <button class="danger" style="padding:4px 8px; font-size:0.75rem;" onclick="removeFromCart('${p.id}')">Remove</button>
+        </div>
+      `;
+    }).join("");
+    totalEl.textContent = total;
+  }
+
+  function renderOrders() {
+    const tbody = document.getElementById("orderTable");
+    const allOrders = [...orderQueue.toArray(), ...completedOrders];
+    if (allOrders.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted);">No orders placed yet.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = allOrders.map(o => {
+      const pClass = o.priority === 1 ? "badge-p1" : o.priority === 2 ? "badge-p2" : "badge-p3";
+      const statusBadge = o.status === "Dispatched"
+        ? `<span class="badge badge-ok">Dispatched</span>`
+        : `<span class="badge badge-surge">Queued</span>`;
+      return `
+        <tr>
+          <td><strong>${o.id}</strong></td>
+          <td>${o.customer}</td>
+          <td><span class="badge ${pClass}">${o.tierLabel}</span></td>
+          <td>${o.items}</td>
+          <td>₹${o.total}</td>
+          <td>${statusBadge}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function renderAll() {
+    renderProducts(document.getElementById("searchInput").value.trim());
+    renderCart();
+    renderOrders();
+    document.getElementById("stat-products").textContent = productMap.size;
+    document.getElementById("stat-orders").textContent = orderQueue.heap.length;
+    document.getElementById("stat-revenue").textContent = revenue;
+  }
+
+  seedInitialData();
+</script>
+</body>
+</html>

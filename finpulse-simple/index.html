@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>FinPulse | Pure Java Banking Portal</title>
+    <style>
+        body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 24px; }
+        .wrap { max-width: 1000px; margin: auto; display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; }
+        .card { background: #1e293b; padding: 20px; border-radius: 12px; border: 1px solid #334155; }
+        .accs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; grid-column: 1 / -1; }
+        .acc { background: #1e293b; padding: 16px; border-radius: 10px; border-left: 4px solid #38bdf8; }
+        .bal { font-size: 1.4rem; font-weight: bold; margin: 6px 0; }
+        label { display: block; margin: 10px 0 4px; color: #94a3b8; }
+        select, input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: white; box-sizing: border-box; }
+        .btns { display: flex; gap: 10px; margin-top: 16px; }
+        button { flex: 1; padding: 12px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .send { background: #38bdf8; color: #0f172a; }
+        .fail { background: #ef4444; color: white; }
+        .item { background: #0f172a; padding: 10px; border-radius: 8px; margin-bottom: 8px; font-size: 0.9rem; border-left: 3px solid #22c55e; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="accs" id="accs"></div>
+
+    <div class="card">
+        <h3 style="margin-top:0;color:#38bdf8;">Transfer Money</h3>
+        <label>From</label>
+        <select id="from">
+            <option value="SAV-101">SAV-101 (Aarav - Savings)</option>
+            <option value="CUR-202">CUR-202 (TechNova - Current)</option>
+        </select>
+        <label>To</label>
+        <select id="to">
+            <option value="CUR-202">CUR-202 (TechNova - Current)</option>
+            <option value="SAV-101">SAV-101 (Aarav - Savings)</option>
+            <option value="VAULT-999">VAULT-999 (Goal Vault)</option>
+        </select>
+        <label>Amount (₹) — Try 430 (Round-Up) or 60000 (Fraud Block)</label>
+        <input type="number" id="amt" value="430">
+        <div class="btns">
+            <button class="send" onclick="transfer(false)">Send Money</button>
+            <button class="fail" onclick="transfer(true)">Simulate Rollback</button>
+        </div>
+        <h4 style="color:#94a3b8;margin-bottom:8px;">Transaction Log</h4>
+        <div id="ledger"></div>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-top:0;color:#38bdf8;">Live Observer Notifications</h3>
+        <div id="notifs"></div>
+    </div>
+</div>
+
+<script>
+    function render(data) {
+        document.getElementById('accs').innerHTML = data.accounts.map(a => `
+            <div class="acc">
+                <small style="color:#94a3b8;">${a.id} • ${a.type}</small>
+                <div class="bal">₹${a.balance.toLocaleString('en-IN')}</div>
+                <small>${a.name}</small>
+            </div>`).join('');
+        document.getElementById('ledger').innerHTML = data.ledger.map(x => `<div class="item">${x}</div>`).join('');
+        document.getElementById('notifs').innerHTML = data.notifications.map(x => `<div class="item" style="border-color:#38bdf8;">${x}</div>`).join('');
+    }
+    async function load() { render(await (await fetch('/state')).json()); }
+    async function transfer(rollback) {
+        const u = `/transfer?from=${from.value}&to=${to.value}&amount=${amt.value}&rollback=${rollback}`;
+        render(await (await fetch(u)).json());
+    }
+    load();
+</script>
+</body>
+</html>

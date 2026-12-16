@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevQuiz — Computer Science & Programming Quiz</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Google Fonts for clean typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <main class="app-container">
+    <!-- ==================== 1. START SCREEN ==================== -->
+    <section id="start-screen" class="card screen active">
+      <div class="badge">Software Engineering Case Study</div>
+      <h1>CS &amp; Programming Quiz</h1>
+      <p class="subtitle">
+        Test your core computer science knowledge across data structures, algorithms, web technologies, and software engineering principles.
+      </p>
+
+      <div class="rules-box">
+        <h3>Quiz Rules &amp; Structure</h3>
+        <ul>
+          <li><strong>Format:</strong> 10 multiple-choice questions</li>
+          <li><strong>Time Limit:</strong> 15 seconds per question</li>
+          <li><strong>Instant Feedback:</strong> Answers lock immediately upon selection</li>
+          <li><strong>Auto-Advance:</strong> Unanswered questions lock automatically when time expires</li>
+        </ul>
+      </div>
+
+      <div class="controls-group">
+        <label for="difficulty-select">Select Difficulty:</label>
+        <select id="difficulty-select" class="select-input">
+          <option value="all" selected>All Levels (10 Questions)</option>
+          <option value="easy">Easy</option>
+          <option value="medium">Medium</option>
+          <option value="hard">Hard</option>
+        </select>
+      </div>
+
+      <button id="start-btn" class="btn btn-primary">Start Quiz</button>
+    </section>
+
+    <!-- ==================== 2. QUIZ INTERFACE ==================== -->
+    <section id="quiz-screen" class="card screen">
+      <header class="quiz-header">
+        <div class="quiz-meta">
+          <span id="question-counter" class="counter-text">Question 1 of 10</span>
+          <span id="timer-badge" class="timer-badge">
+            ⏱️ <span id="time-left">15</span>s
+          </span>
+        </div>
+        <div class="progress-track" aria-label="Quiz Progress">
+          <div id="progress-bar" class="progress-fill"></div>
+        </div>
+      </header>
+
+      <div class="question-body">
+        <span id="question-difficulty" class="difficulty-tag">Medium</span>
+        <h2 id="question-text">Question text loads here...</h2>
+        <div id="options-container" class="options-grid" role="radiogroup">
+          <!-- Options injected dynamically via script.js -->
+        </div>
+      </div>
+
+      <footer class="quiz-footer">
+        <p id="feedback-message" class="feedback-text" aria-live="polite"></p>
+        <button id="next-btn" class="btn btn-primary hidden">Next Question →</button>
+      </footer>
+    </section>
+
+    <!-- ==================== 3. RESULTS & REVIEW SCREEN ==================== -->
+    <section id="result-screen" class="card screen">
+      <h2>Quiz Completed!</h2>
+      <p id="performance-message" class="performance-badge">Excellent!</p>
+
+      <div class="score-summary">
+        <div class="score-circle">
+          <span id="final-score">8 / 10</span>
+          <small id="final-percentage">80%</small>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <span class="stat-label">Correct</span>
+            <span id="stat-correct" class="stat-value text-success">8</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Incorrect</span>
+            <span id="stat-incorrect" class="stat-value text-danger">1</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Timed Out</span>
+            <span id="stat-unanswered" class="stat-value text-muted">1</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="review-section">
+        <h3>Answer Review</h3>
+        <div id="review-list" class="review-list">
+          <!-- Review items injected dynamically via script.js -->
+        </div>
+      </div>
+
+      <button id="restart-btn" class="btn btn-primary">Restart Quiz</button>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
